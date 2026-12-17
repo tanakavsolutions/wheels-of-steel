@@ -87,6 +87,7 @@ if (form) {
   const result = document.querySelector("#prepared-enquiry");
   const resultTitle = document.querySelector("#prepared-title");
   const message = document.querySelector("#message");
+  const emailLink = document.querySelector("#send-email");
   const whatsapp = document.querySelector("#send-whatsapp");
   const copyStatus = document.querySelector("#copy-status");
   const service = form.elements.service;
@@ -120,6 +121,12 @@ if (form) {
       data.get("details").trim(),
     ].join("\n");
 
+    if (emailLink) {
+      const recipient = emailLink.href.split("?")[0];
+      const subject = "D-Train booking enquiry – " + service.selectedOptions[0].textContent.trim();
+      const body = message.value.replace(/\n/g, "\r\n");
+      emailLink.href = recipient + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    }
     if (whatsapp) {
       const url = new URL(whatsapp.href);
       url.search = "?text=" + encodeURIComponent(message.value);
@@ -133,11 +140,11 @@ if (form) {
   document.querySelector("#copy-message").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(message.value);
-      copyStatus.textContent = "Copied. Paste the message into your chat and press Send.";
+      copyStatus.textContent = "Copied. Paste the message into your email or chat and press Send.";
     } catch {
       message.focus();
       message.select();
-      copyStatus.textContent = "The message is selected. Copy it, then paste it into your chat.";
+      copyStatus.textContent = "The message is selected. Copy it, then paste it into your email or chat.";
     }
   });
 }
