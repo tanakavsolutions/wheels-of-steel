@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tanakavsolutions.github.io/wheels-of-steel/sitemap.xml
