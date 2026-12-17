@@ -87,6 +87,7 @@ if (form) {
   const result = document.querySelector("#prepared-enquiry");
   const resultTitle = document.querySelector("#prepared-title");
   const message = document.querySelector("#message");
+  const whatsapp = document.querySelector("#send-whatsapp");
   const copyStatus = document.querySelector("#copy-status");
   const service = form.elements.service;
   const preset = new URLSearchParams(location.search).get("service");
@@ -111,7 +112,7 @@ if (form) {
       "Hi Wheels of Steel, I’d like to enquire about booking D-Train.",
       "",
       "Name: " + data.get("name").trim(),
-      "Email: " + data.get("email").trim(),
+      ...(data.get("email").trim() ? ["Email: " + data.get("email").trim()] : []),
       "Service: " + service.selectedOptions[0].textContent.trim(),
       "Date: " + formattedDate,
       "Town or venue: " + data.get("venue").trim(),
@@ -119,6 +120,11 @@ if (form) {
       data.get("details").trim(),
     ].join("\n");
 
+    if (whatsapp) {
+      const url = new URL(whatsapp.href);
+      url.search = "?text=" + encodeURIComponent(message.value);
+      whatsapp.href = url.href;
+    }
     result.hidden = false;
     copyStatus.textContent = "";
     resultTitle.focus();
@@ -127,11 +133,11 @@ if (form) {
   document.querySelector("#copy-message").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(message.value);
-      copyStatus.textContent = "Copied. Paste your message in Messenger to send it.";
+      copyStatus.textContent = "Copied. Paste the message into your chat and press Send.";
     } catch {
       message.focus();
       message.select();
-      copyStatus.textContent = "The message is selected. Copy it, then paste it into Messenger.";
+      copyStatus.textContent = "The message is selected. Copy it, then paste it into your chat.";
     }
   });
 }
